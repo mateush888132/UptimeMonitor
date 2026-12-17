@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}{{ monitor.name }} | UptimeMonitor{% endblock %}
+
+{% block content %}
+<div class="detail-header">
+    <div>
+        <a href="{{ url_for('index') }}" class="muted">&larr; Voltar ao painel</a>
+        <h1>{{ monitor.name }}</h1>
+        <p class="muted">{{ monitor.url }}</p>
+    </div>
+    <form action="{{ url_for('check_one', monitor_id=monitor.id) }}" method="post">
+        <button type="submit" class="btn btn-primary">Checar agora</button>
+    </form>
+</div>
+
+<section class="summary-grid">
+    <div class="card">
+        <div class="muted">Status atual</div>
+        <div class="summary-value">
+            <span class="badge badge-{{ monitor.current_status }}">
+                {% if monitor.current_status == 'up' %}No ar
+                {% elif monitor.current_status == 'slow' %}Lento / Acordando
+                {% elif monitor.current_status == 'client_error' %}Erro 4xx
+                {% elif monitor.current_status == 'down' %}Fora do ar
+                {% else %}Pendente
+                {% endif %}
+            </span>
+        </div>
+    </div>
+    <div class="card">
+        <div class="muted">Uptime</div>
+        <div class="summary-value">
+            {% if monitor.uptime is not none %}{{ monitor.uptime }}%{% else %}—{% endif %}
+        </div>
+    </div>
+    <div class="card">
+        <div class="muted">Falhas seguidas</div>
+        <div class="summary-value">{{ monitor.consecutive_failures }}</div>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Tempo de resposta (últimas checagens)</h2>
+    {% if checks %}
+    <div class="chart-box">
+        <canvas id="responseChart" data-checks='{{ checks | reverse | list | tojson }}'></canvas>
+    </div>
+    {% else %}
+    <p class="muted">Nenhuma checagem registrada ainda.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Histórico de checagens</h2>
+    {% if checks %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data (UTC)</th>
+                    <th>Status</th>
+                    <th>HTTP</th>
+                    <th>Tempo</th>
+                    <th>Motivo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for check in checks %}
+                <tr>
+                    <td>{{ check.checked_at }}</td>
+                    <td><span class="badge badge-{{ check.status }}">{{ check.status }}</span></td>
+                    <td>{{ check.http_code or '—' }}</td>
+                    <td>{{ check.response_time_ms }} ms</td>
+                    <td>{{ check.reason }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">Clique em "Checar agora" para registrar a primeira checagem.</p>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

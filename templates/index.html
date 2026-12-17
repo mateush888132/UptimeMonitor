@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Painel | UptimeMonitor{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h2>Cadastrar monitor</h2>
+    <form action="{{ url_for('add_monitor') }}" method="post" class="form-row">
+        <input type="text" name="name" placeholder="Ex.: Demo Sistema de Chamados" required>
+        <input type="url" name="url" placeholder="https://seu-site.com" required>
+        <button type="submit" class="btn btn-primary">Adicionar</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2>Monitores</h2>
+    {% if monitors %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Status</th>
+                    <th>Uptime</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for monitor in monitors %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('detail', monitor_id=monitor.id) }}" class="monitor-link">
+                            {{ monitor.name }}
+                        </a>
+                        <div class="muted">{{ monitor.url }}</div>
+                    </td>
+                    <td>
+                        <span class="badge badge-{{ monitor.current_status }}">
+                            {% if monitor.current_status == 'up' %}No ar
+                            {% elif monitor.current_status == 'slow' %}Lento / Acordando
+                            {% elif monitor.current_status == 'client_error' %}Erro 4xx
+                            {% elif monitor.current_status == 'down' %}Fora do ar
+                            {% else %}Pendente
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        {% if monitor.uptime is not none %}{{ monitor.uptime }}%{% else %}—{% endif %}
+                    </td>
+                    <td class="actions-cell">
+                        <form action="{{ url_for('check_one', monitor_id=monitor.id) }}" method="post">
+                            <input type="hidden" name="next" value="index">
+                            <button type="submit" class="btn btn-secondary">Checar</button>
+                        </form>
+                        <a href="{{ url_for('detail', monitor_id=monitor.id) }}" class="btn btn-outline">Detalhes</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">Nenhum monitor cadastrado ainda.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Alertas recentes</h2>
+    {% if alerts %}
+    <ul class="alert-list">
+        {% for alert in alerts %}
+        <li class="alert-item alert-{{ alert.alert_type }}">
+            <span class="alert-tag">
+                {% if alert.alert_type == 'down' %}QUEDA{% else %}RETORNO{% endif %}
+            </span>
+            <span class="alert-message">{{ alert.message }}</span>
+            <span class="muted">{{ alert.created_at }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Nenhum alerta registrado.</p>
+    {% endif %}
+</section>
+{% endblock %}
