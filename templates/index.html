@@ -3,6 +3,7 @@
 {% block title %}Painel | UptimeMonitor{% endblock %}
 
 {% block content %}
+<meta http-equiv="refresh" content="30">
 <section class="card">
     <h2>Cadastrar monitor</h2>
     <form action="{{ url_for('add_monitor') }}" method="post" class="form-row">
@@ -53,6 +54,9 @@
                             <button type="submit" class="btn btn-secondary">Checar</button>
                         </form>
                         <a href="{{ url_for('detail', monitor_id=monitor.id) }}" class="btn btn-outline">Detalhes</a>
+                        <form action="{{ url_for('delete_monitor', monitor_id=monitor.id) }}" method="post" onsubmit="return confirm('Excluir este    monitor e todo o histórico dele?');">
+                         <button type="submit" class="btn btn-outline">Excluir</button>
+                        </form>
                     </td>
                 </tr>
                 {% endfor %}

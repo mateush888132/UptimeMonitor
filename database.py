@@ -158,3 +158,8 @@ def calculate_uptime(monitor_id, db_path=DEFAULT_DB_PATH):
         return None
     online = row["online"] or 0
     return round((online / total) * 100, 2)
+
+def delete_monitor(monitor_id, db_path=DEFAULT_DB_PATH):
+    with get_connection(db_path) as conn:
+        cursor = conn.execute("DELETE FROM monitors WHERE id = ?", (monitor_id,))
+        return cursor.rowcount > 0

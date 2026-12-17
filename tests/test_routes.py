@@ -57,3 +57,11 @@ def test_check_one_saves_check(client, monkeypatch):
     checks = database.get_recent_checks(monitor_id, db_path=db_path)
     assert len(checks) == 1
     assert checks[0]["status"] == "up"
+
+def test_delete_monitor(client):
+    test_client, db_path = client
+    monitor_id = database.add_monitor("Para apagar", "https://exemplo.com", db_path=db_path)
+
+    response = test_client.post(f"/monitors/{monitor_id}/delete", follow_redirects=False)
+    assert response.status_code == 302
+    assert database.get_monitor(monitor_id, db_path=db_path) is None
